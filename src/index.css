@@ -989,3 +989,347 @@ p, span, li, button, a {
   color: var(--bg-warm);
 }
 
+/* --- Image Branding Tool Section --- */
+.branding-section {
+  border-top: 1px solid rgba(26, 22, 18, 0.08);
+}
+
+.branding-title {
+  font-size: clamp(32px, 4vw, 56px);
+  margin-bottom: 15px;
+}
+
+.branding-subtitle {
+  font-size: clamp(16px, 1.2vw, 20px);
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 800px;
+  margin-bottom: 3.5rem;
+}
+
+.branding-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: clamp(40px, 5vw, 80px);
+  align-items: start;
+}
+
+/* Controls Panel */
+.branding-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  background: rgba(26, 22, 18, 0.02);
+  border: 1px solid rgba(26, 22, 18, 0.05);
+  border-radius: 12px;
+  padding: 40px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.control-group label {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-ink);
+}
+
+/* Upload Zone */
+.upload-zone {
+  border: 1.5px dashed rgba(26, 22, 18, 0.15);
+  border-radius: 8px;
+  padding: 30px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: var(--bg-warm);
+}
+
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--text-ink);
+  background-color: rgba(200, 184, 154, 0.08);
+}
+
+.upload-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.upload-icon {
+  font-size: 24px;
+  color: var(--accent-sand);
+}
+
+.upload-note {
+  font-size: 11px;
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.upload-success-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-icon {
+  font-size: 24px;
+  color: #557a55;
+  font-weight: bold;
+}
+
+.file-name {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--text-ink);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.change-btn {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-sand);
+  text-decoration: underline;
+  margin-top: 4px;
+}
+
+/* Range Sliders */
+.slider-input {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(26, 22, 18, 0.1);
+  outline: none;
+  margin: 10px 0;
+}
+
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-ink);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.slider-input::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.slider-input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-ink);
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s ease;
+}
+
+.slider-input::-moz-range-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* Toggle Switch */
+.toggle-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  padding: 4px 0;
+}
+
+.toggle-track {
+  width: 44px;
+  height: 22px;
+  background-color: rgba(26, 22, 18, 0.1);
+  border-radius: 11px;
+  position: relative;
+  transition: background-color 0.3s ease;
+}
+
+.toggle-track.active {
+  background-color: var(--accent-sand);
+}
+
+.toggle-thumb {
+  width: 16px;
+  height: 16px;
+  background-color: var(--bg-warm);
+  border-radius: 50%;
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.toggle-track.active .toggle-thumb {
+  transform: translateX(22px);
+}
+
+.toggle-label {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Preset Buttons */
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.preset-btn {
+  font-size: 12px;
+  padding: 8px 12px;
+  background-color: var(--bg-warm);
+  border: 1px solid rgba(26, 22, 18, 0.1);
+  border-radius: 6px;
+  color: var(--text-ink);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.preset-btn:hover {
+  border-color: var(--text-ink);
+  background-color: rgba(26, 22, 18, 0.02);
+}
+
+/* Download Button */
+.brand-download-btn {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--text-ink);
+  background-color: transparent;
+  border: 1px solid var(--text-ink);
+  padding: 14px 28px;
+  border-radius: 40px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 1rem;
+  text-align: center;
+  width: 100%;
+}
+
+.brand-download-btn:hover {
+  background-color: var(--text-ink);
+  color: var(--bg-warm);
+}
+
+/* Preview Panel */
+.branding-preview-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 400px;
+  background-color: rgba(26, 22, 18, 0.02);
+  border: 1px dashed rgba(26, 22, 18, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.preview-placeholder {
+  color: var(--text-muted);
+  opacity: 0.6;
+  font-style: italic;
+  font-size: 15px;
+}
+
+.branding-preview-wrapper {
+  position: relative;
+  max-width: 100%;
+  max-height: 600px;
+  box-shadow: 0 15px 35px rgba(26, 22, 18, 0.12);
+  display: inline-block;
+  user-select: none;
+}
+
+.preview-base-img {
+  display: block;
+  max-width: 100%;
+  max-height: 600px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Draggable Watermark Overlay */
+.watermark-drag-overlay {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  user-select: none;
+  cursor: grab;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  border: 1px dashed transparent;
+  padding: 8px;
+}
+
+.watermark-drag-overlay:hover, .watermark-drag-overlay.dragging {
+  border-color: var(--accent-sand);
+  background-color: rgba(200, 184, 154, 0.05);
+}
+
+.watermark-drag-overlay.dragging {
+  cursor: grabbing;
+  box-shadow: 0 4px 12px rgba(26, 22, 18, 0.1);
+}
+
+.watermark-logo-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+/* Mini indicator inside watermark */
+.drag-indicator {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background-color: var(--text-ink);
+  color: var(--bg-warm);
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.watermark-drag-overlay:hover .drag-indicator {
+  opacity: 0.8;
+}
+
+/* Responsive adjustments for branding section */
+@media (max-width: 1024px) {
+  .branding-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+

@@ -153,7 +153,7 @@ export default function App() {
     revealElements.forEach((el) => observer.observe(el));
 
     // Nav active link tracking on scroll
-    const sections = ['hero', 'about', 'projects'];
+    const sections = ['hero', 'about', 'projects', 'branding'];
     const navObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -238,6 +238,182 @@ export default function App() {
   const handleMouseLeaveMagnetic = (e) => {
     const pill = e.currentTarget;
     pill.style.transform = 'translate3d(0px, 0px, 0)';
+  };
+
+  // Image Branding Tool State
+  const [uploadedImageSrc, setUploadedImageSrc] = useState(null);
+  const [fileName, setFileName] = useState('');
+  const [opacity, setOpacity] = useState(80);
+  const [scale, setScale] = useState(25);
+  const [invertColor, setInvertColor] = useState(false);
+  const [position, setPosition] = useState({ x: 80, y: 80 });
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const containerRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const dragStart = useRef({ x: 0, y: 0 });
+  const dragPositionStart = useRef({ x: 0, y: 0 });
+
+  // Handle file load
+  const loadFile = (file) => {
+    if (file && file.type.startsWith('image/')) {
+      setFileName(file.name);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setUploadedImageSrc(e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    loadFile(file);
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDragOver(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    const file = e.dataTransfer.files[0];
+    loadFile(file);
+  };
+
+  const triggerFileInput = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  // Watermark dragging logic
+  const handleMouseDown = (e) => {
+    setIsDragging(true);
+    dragStart.current = { x: e.clientX, y: e.clientY };
+    dragPositionStart.current = { ...position };
+    e.preventDefault();
+  };
+
+  const handleTouchStart = (e) => {
+    if (e.touches.length !== 1) return;
+    setIsDragging(true);
+    dragStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    dragPositionStart.current = { ...position };
+  };
+
+  useEffect(() => {
+    if (!isDragging) return;
+
+    const handleMouseMove = (e) => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const deltaX = e.clientX - dragStart.current.x;
+      const deltaY = e.clientY - dragStart.current.y;
+      
+      const deltaPercentX = (deltaX / rect.width) * 100;
+      const deltaPercentY = (deltaY / rect.height) * 100;
+      
+      let newX = dragPositionStart.current.x + deltaPercentX;
+      let newY = dragPositionStart.current.y + deltaPercentY;
+      
+      newX = Math.max(0, Math.min(100, newX));
+      newY = Math.max(0, Math.min(100, newY));
+      
+      setPosition({ x: newX, y: newY });
+    };
+
+    const handleTouchMove = (e) => {
+      if (e.touches.length !== 1) return;
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const deltaX = e.touches[0].clientX - dragStart.current.x;
+      const deltaY = e.touches[0].clientY - dragStart.current.y;
+      
+      const deltaPercentX = (deltaX / rect.width) * 100;
+      const deltaPercentY = (deltaY / rect.height) * 100;
+      
+      let newX = dragPositionStart.current.x + deltaPercentX;
+      let newY = dragPositionStart.current.y + deltaPercentY;
+      
+      newX = Math.max(0, Math.min(100, newX));
+      newY = Math.max(0, Math.min(100, newY));
+      
+      setPosition({ x: newX, y: newY });
+    };
+
+    const handleMouseUp = () => {
+      setIsDragging(false);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('touchend', handleMouseUp);
+    
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleMouseUp);
+    };
+  }, [isDragging]);
+
+  // Export / download logic
+  const handleDownload = () => {
+    if (!uploadedImageSrc) return;
+    
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    
+    const baseImg = new Image();
+    baseImg.src = uploadedImageSrc;
+    baseImg.onload = () => {
+      canvas.width = baseImg.naturalWidth;
+      canvas.height = baseImg.naturalHeight;
+      
+      ctx.drawImage(baseImg, 0, 0);
+      
+      const watermark = new Image();
+      watermark.src = '/image.png';
+      watermark.onload = () => {
+        const wWidth = canvas.width * (scale / 100);
+        const aspectRatio = watermark.naturalHeight / watermark.naturalWidth;
+        const wHeight = wWidth * aspectRatio;
+        
+        const posX = canvas.width * (position.x / 100);
+        const posY = canvas.height * (position.y / 100);
+        
+        ctx.save();
+        ctx.globalAlpha = opacity / 100;
+        
+        if (invertColor) {
+          ctx.filter = 'invert(1)';
+        }
+        
+        ctx.drawImage(
+          watermark, 
+          posX - wWidth / 2, 
+          posY - wHeight / 2, 
+          wWidth, 
+          wHeight
+        );
+        
+        ctx.restore();
+        
+        const link = document.createElement('a');
+        link.download = `branded-${fileName || 'image'}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      };
+    };
   };
 
   return (
@@ -388,6 +564,15 @@ export default function App() {
               onClick={() => setActiveLink('projects')}
             >
               Projects
+            </a>
+          </li>
+          <li>
+            <a 
+              href="#branding" 
+              className={activeLink === 'branding' ? 'active' : ''}
+              onClick={() => setActiveLink('branding')}
+            >
+              Branding Tool
             </a>
           </li>
         </ul>
@@ -608,6 +793,152 @@ export default function App() {
         </div>
       </section>
 
+      {/* Branding Tool Section */}
+      <section className="branding-section" id="branding">
+        <span className="section-label" data-reveal>Interactive Utilities</span>
+        <h2 className="font-serif branding-title" data-reveal>
+          Image Branding Tool
+        </h2>
+        <p className="branding-subtitle" data-reveal>
+          Upload an image (e.g. project screenshots, covers) to overlay your custom "Sayee Salokhe" brand watermark. Drag it into position and export the final image.
+        </p>
+
+        <div className="branding-grid" data-reveal>
+          {/* Controls Panel */}
+          <div className="branding-controls">
+            <div className="control-group">
+              <label>1. Select Base Image</label>
+              <div 
+                className={`upload-zone ${isDragOver ? 'drag-over' : ''} ${uploadedImageSrc ? 'has-file' : ''}`}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                onClick={triggerFileInput}
+              >
+                <input 
+                  type="file" 
+                  ref={fileInputRef} 
+                  onChange={handleFileChange} 
+                  accept="image/*" 
+                  style={{ display: 'none' }} 
+                />
+                {uploadedImageSrc ? (
+                  <div className="upload-success-text">
+                    <span className="file-icon">✓</span>
+                    <span className="file-name">{fileName || 'image.png'}</span>
+                    <span className="change-btn">Change Image</span>
+                  </div>
+                ) : (
+                  <div className="upload-prompt">
+                    <span className="upload-icon">↑</span>
+                    <span>Drag & drop or click to upload</span>
+                    <span className="upload-note">Supports PNG, JPG, WebP</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {uploadedImageSrc && (
+              <>
+                <div className="control-group">
+                  <label>2. Watermark Opacity ({opacity}%)</label>
+                  <input 
+                    type="range" 
+                    min="10" 
+                    max="100" 
+                    value={opacity} 
+                    onChange={(e) => setOpacity(parseInt(e.target.value))} 
+                    className="slider-input"
+                  />
+                </div>
+
+                <div className="control-group">
+                  <label>3. Watermark Scale ({scale}%)</label>
+                  <input 
+                    type="range" 
+                    min="5" 
+                    max="60" 
+                    value={scale} 
+                    onChange={(e) => setScale(parseInt(e.target.value))} 
+                    className="slider-input"
+                  />
+                </div>
+
+                <div className="control-group">
+                  <label>4. Styling Options</label>
+                  <div className="toggle-container" onClick={() => setInvertColor(!invertColor)}>
+                    <div className={`toggle-track ${invertColor ? 'active' : ''}`}>
+                      <div className="toggle-thumb" />
+                    </div>
+                    <span className="toggle-label">Invert Logo Color (White Logo)</span>
+                  </div>
+                </div>
+
+                <div className="control-group">
+                  <label>5. Align Presets</label>
+                  <div className="preset-grid">
+                    <button onClick={() => setPosition({ x: 15, y: 15 })} className="preset-btn">Top Left</button>
+                    <button onClick={() => setPosition({ x: 85, y: 15 })} className="preset-btn">Top Right</button>
+                    <button onClick={() => setPosition({ x: 15, y: 85 })} className="preset-btn">Bottom Left</button>
+                    <button onClick={() => setPosition({ x: 85, y: 85 })} className="preset-btn">Bottom Right</button>
+                    <button onClick={() => setPosition({ x: 50, y: 50 })} className="preset-btn">Center</button>
+                  </div>
+                </div>
+
+                <button 
+                  onClick={handleDownload} 
+                  className="brand-download-btn interactive"
+                >
+                  Download Branded Image
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Preview Panel */}
+          <div className="branding-preview-container">
+            {uploadedImageSrc ? (
+              <div 
+                className="branding-preview-wrapper"
+                ref={containerRef}
+                style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
+              >
+                <img 
+                  src={uploadedImageSrc} 
+                  alt="Base Preview" 
+                  className="preview-base-img"
+                  draggable="false"
+                />
+                <div 
+                  className={`watermark-drag-overlay ${isDragging ? 'dragging' : ''}`}
+                  style={{
+                    left: `${position.x}%`,
+                    top: `${position.y}%`,
+                    width: `${scale}%`,
+                    opacity: opacity / 100,
+                    filter: invertColor ? 'invert(1)' : 'none'
+                  }}
+                  onMouseDown={handleMouseDown}
+                  onTouchStart={handleTouchStart}
+                >
+                  <img 
+                    src="/image.png" 
+                    alt="Watermark Logo" 
+                    className="watermark-logo-img"
+                    draggable="false"
+                  />
+                  <div className="drag-indicator">✥</div>
+                </div>
+              </div>
+            ) : (
+              <div className="preview-placeholder">
+                <span className="placeholder-text">Please upload an image to see preview</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* Contact Section */}
       <section className="contact-section">
         <span className="section-label" data-reveal>Get In Touch</span>
@@ -643,6 +974,7 @@ export default function App() {
               <li><a href="#hero">Home</a></li>
               <li><a href="#about">About</a></li>
               <li><a href="#projects">Projects</a></li>
+              <li><a href="#branding">Branding Tool</a></li>
             </ul>
           </div>
           <div className="footer-col">
